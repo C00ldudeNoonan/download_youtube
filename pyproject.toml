@@ -8,3 +8,6 @@ dependencies = [
     "pandas>=2.3.2",
     "yt-dlp>=2025.10.22",
 ]
+
+[project.scripts]
+download-youtube = "video_download:main"

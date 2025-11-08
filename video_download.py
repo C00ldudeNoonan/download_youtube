@@ -89,7 +89,7 @@ def process_csv(csv_path, base_output_path="raw_videos"):
         # Process each video
         for index, row in df.iterrows():
             # Skip if already downloaded successfully
-            if row['downloaded'] =='':
+            if pd.notna(row['downloaded']) and row['downloaded'] == True:
                 print(f"Skipping already downloaded video: {row['video_url']}")
                 continue
                 
@@ -127,6 +127,7 @@ Examples:
   %(prog)s https://www.youtube.com/watch?v=VIDEO_ID
   %(prog)s https://www.youtube.com/watch?v=VIDEO_ID --output custom_folder
   %(prog)s --csv raw_data.csv
+  %(prog)s --csv raw_data.csv --output custom_folder
         """
     )
     
@@ -137,17 +138,25 @@ Examples:
     )
     
     parser.add_argument(
+        '--csv',
+        metavar='PATH',
+        help='Process videos from CSV file (must contain a "video_url" column)'
+    )
+    
+    parser.add_argument(
         '--output', '-o',
         default='raw_videos',
         help='Output directory for downloaded videos (default: raw_videos)'
     )
     
-    parser.add_argument(
-        '--csv',
-        help='Process videos from CSV file instead of single URL'
-    )
-    
     args = parser.parse_args()
+    
+    # Validate that either URL or CSV is provided
+    if not args.csv and not args.url:
+        parser.error("Either a URL or --csv option must be provided")
+    
+    if args.csv and args.url:
+        parser.error("Cannot specify both URL and --csv option. Use one or the other.")
     
     # Create base output directory if it doesn't exist
     os.makedirs(args.output, exist_ok=True)
@@ -159,7 +168,7 @@ Examples:
             sys.exit(1)
         process_csv(args.csv, args.output)
     # If URL is provided, download single video
-    elif args.url:
+    else:
         print(f"Downloading video from: {args.url}")
         result = download_video(args.url, args.output)
         
@@ -172,10 +181,6 @@ Examples:
             print(f"\n✗ Failed to download video")
             print(f"  Error: {result['error']}")
             sys.exit(1)
-    # No arguments provided
-    else:
-        parser.print_help()
-        sys.exit(1)
 
 if __name__ == "__main__":
     main()
