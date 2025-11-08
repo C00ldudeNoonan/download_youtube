@@ -1,0 +1,10 @@
+[project]
+name = "download-youtube"
+version = "0.1.0"
+description = "Download YouTube videos with metadata"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.3.2",
+    "yt-dlp>=2025.10.22",
+]
